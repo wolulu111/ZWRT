@@ -1,8 +1,8 @@
 name: ZWRT Build Firmware (F7005MV3 / SK-D840N)
 
 # 编译 ZTE ZXHN F7005MV3 与 Skyworth SK-D840N 两个机型固件。
-# 内置 4 个 LuCI 插件：
-#   luci-app-zte-mesh / luci-app-zte-iptv / luci-app-prism / luci-app-lumen
+# 内置 5 个 LuCI 插件：
+#   luci-app-zte-mesh / luci-app-zte-iptv / luci-app-prism / luci-app-lumen / luci-app-flowproxy
 # 首次提交本文件到 next 分支会自动触发；之后可在 Actions 页面手动 Run workflow。
 
 on:
@@ -77,11 +77,12 @@ jobs:
           CONFIG_PACKAGE_luci-app-zte-iptv=y
           CONFIG_PACKAGE_luci-app-prism=y
           CONFIG_PACKAGE_luci-app-lumen=y
+          CONFIG_PACKAGE_luci-app-flowproxy=y
           EOF
           make defconfig
           echo "===== 校验目标与插件配置 ====="
           grep -q "CONFIG_TARGET_zte_zx279133_DEVICE_${DEVICE}=y" .config
-          for p in luci-app-zte-mesh luci-app-zte-iptv luci-app-prism luci-app-lumen; do
+          for p in luci-app-zte-mesh luci-app-zte-iptv luci-app-prism luci-app-lumen luci-app-flowproxy; do
             grep -q "CONFIG_PACKAGE_${p}=y" .config || { echo "ERROR: ${p} 未启用，请检查依赖"; exit 1; }
             echo "OK: ${p}"
           done
