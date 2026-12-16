@@ -1,6 +1,7 @@
 name: ZWRT Build Firmware (F7005MV3 / SK-D840N)
 
 # 编译 ZTE ZXHN F7005MV3 与 Skyworth SK-D840N 两个机型固件。
+# 编译基于上游内核 Linux 7.3.9（2026-12-16 同步）。
 # 内置 5 个 LuCI 插件：
 #   luci-app-zte-mesh / luci-app-zte-iptv / luci-app-prism / luci-app-lumen / luci-app-flowproxy
 # 首次提交本文件到 next 分支会自动触发；之后可在 Actions 页面手动 Run workflow。
