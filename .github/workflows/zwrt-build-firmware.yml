@@ -1,4 +1,4 @@
-name: ZWRT Build Firmware (F7005MV3 / SK-D840N) - 2026.12.18
+name: ZWRT Build Firmware (F7005MV3 / SK-D840N) - 2026.12.18b
 
 # 编译 ZTE ZXHN F7005MV3 与 Skyworth SK-D840N 两个机型固件。
 # 编译基于上游内核 Linux 7.3.9（2026-12-18 同步 10 提交）。
