@@ -34,7 +34,7 @@ jobs:
           - skyworth_sk-d840n
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 1
 
@@ -54,7 +54,7 @@ jobs:
             autoconf automake libtool ca-certificates xz-utils zstd
 
       - name: Cache downloads
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: dl
           key: zwrt-dl-${{ runner.os }}-${{ hashFiles('feeds.conf.default') }}
@@ -109,7 +109,7 @@ jobs:
           test -n "$(ls bin/targets/zte/zx279133/*sysupgrade.bin 2>/dev/null)" || { echo "ERROR: 未找到 sysupgrade.bin"; exit 1; }
 
       - name: Upload firmware
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ZWRT-${{ matrix.device }}
           path: bin/targets/zte/zx279133/*
