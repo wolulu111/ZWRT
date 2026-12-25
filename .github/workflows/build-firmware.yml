@@ -78,12 +78,13 @@ jobs:
           CONFIG_PACKAGE_luci-app-prism=y
           CONFIG_PACKAGE_luci-app-flowproxy=y
           CONFIG_PACKAGE_luci-app-lumen=y
+          CONFIG_PACKAGE_luci-app-zte-oc=y
           CONFIG_LUCI_LANG_zh_Hans=y
           EOF
             make defconfig
             echo "=== resolved config check: $dev ==="
             grep -E "^${cfgdev}=y" .config || { echo "ERROR: $dev was NOT selected by defconfig"; exit 1; }
-            grep -E "^CONFIG_PACKAGE_(zte-audit|luci-app-zte-audit|zmesh|luci-app-zmesh|luci-app-zte-iptv|luci-app-prism|luci-app-flowproxy|luci-app-lumen)=y" .config
+            grep -E "^CONFIG_PACKAGE_(zte-audit|luci-app-zte-audit|zmesh|luci-app-zmesh|luci-app-zte-iptv|luci-app-prism|luci-app-flowproxy|luci-app-lumen|luci-app-zte-oc)=y" .config
             make download -j$(nproc) || make download -j1 V=s
             make -j$(nproc) || make -j1 V=s
             mkdir -p "out/$dev"
