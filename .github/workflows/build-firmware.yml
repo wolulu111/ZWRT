@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 330
+    timeout-minutes: 350
     steps:
       - name: Checkout ZWRT
         uses: actions/checkout@v4
@@ -51,14 +51,23 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Configure (SK-D840N + F7005MV3 + SK-D849N CM + 6 plugins)
+      # OpenWrt's per-target DEVICE selection is a kconfig *choice* (single
+      # select): writing three CONFIG_TARGET_*_DEVICE_*=y lines only keeps the
+      # last one. So build each device in turn in the same workspace -- the
+      # first pass builds the shared toolchain/kernel/packages, the next two
+      # reuse the build cache and only relink images.
+      - name: Build firmware (SK-D840N, F7005MV3, SK-D849N CM)
         run: |
-          cat > .config <<'EOF'
+          set -e
+          mkdir -p out
+
+          build_one() {
+            local dev="$1" cfgdev="$2"
+            echo "==================== building $dev ===================="
+            cat > .config <<EOF
           CONFIG_TARGET_zte=y
           CONFIG_TARGET_zte_zx279133=y
-          CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d840n=y
-          CONFIG_TARGET_zte_zx279133_DEVICE_zte_f7005mv3=y
-          CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d849n-cm=y
+          ${cfgdev}=y
           CONFIG_PACKAGE_zte-audit=y
           CONFIG_PACKAGE_luci-app-zte-audit=y
           CONFIG_PACKAGE_zmesh=y
@@ -71,32 +80,29 @@ jobs:
           CONFIG_PACKAGE_luci-app-lumen=y
           CONFIG_LUCI_LANG_zh_Hans=y
           EOF
-          make defconfig
-          echo "=== resolved config check ==="
-          grep -E "DEVICE_(skyworth_sk-d840n|zte_f7005mv3|skyworth_sk-d849n-cm)=y" .config
-          grep -E "^CONFIG_PACKAGE_(zte-audit|luci-app-zte-audit|zmesh|luci-app-zmesh|luci-app-zte-iptv|luci-app-prism|luci-app-flowproxy|luci-app-lumen)=y" .config
+            make defconfig
+            echo "=== resolved config check: $dev ==="
+            grep -E "^${cfgdev}=y" .config || { echo "ERROR: $dev was NOT selected by defconfig"; exit 1; }
+            grep -E "^CONFIG_PACKAGE_(zte-audit|luci-app-zte-audit|zmesh|luci-app-zmesh|luci-app-zte-iptv|luci-app-prism|luci-app-flowproxy|luci-app-lumen)=y" .config
+            make download -j$(nproc) || make download -j1 V=s
+            make -j$(nproc) || make -j1 V=s
+            mkdir -p "out/$dev"
+            find bin/targets/zte -maxdepth 3 -type f -name "*${dev}*" -exec cp -v {} "out/$dev/" \;
+            ls -la "out/$dev"
+          }
 
-      - name: Download sources
-        run: |
-          make download -j$(nproc) || make download -j1 V=s
+          build_one skyworth_sk-d840n CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d840n
+          build_one zte_f7005mv3 CONFIG_TARGET_zte_zx279133_DEVICE_zte_f7005mv3
+          build_one skyworth_sk-d849n-cm CONFIG_TARGET_zte_zx279133_DEVICE_skyworth_sk-d849n-cm
 
-      - name: Build firmware
-        run: |
-          make -j$(nproc) || make -j1 V=s
-
-      - name: Collect images
-        run: |
-          find bin/targets -maxdepth 4 -type f | sort
-          du -sh bin/targets
+          echo "=== collected artifacts ==="
+          find out -type f -exec ls -la {} \;
+          (cd out && find . -type f -exec sha256sum {} \; | sort -k2 > SHA256SUMS.txt; cat SHA256SUMS.txt)
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
         with:
           name: zwrt-firmware-r${{ github.run_number }}
-          path: |
-            bin/targets/**/*factory*
-            bin/targets/**/*sysupgrade*
-            bin/targets/**/*initramfs*
-            bin/targets/**/sha256sums
+          path: out/**
           if-no-files-found: error
           retention-days: 30
