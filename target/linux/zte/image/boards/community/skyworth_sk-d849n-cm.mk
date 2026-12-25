@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: GPL-2.0-only
 #
 # Skyworth SK-D849N CM (China Mobile GPON/XG-PON ONU + MT7916AN Wi-Fi 6,
-# vid=2): ZX279133, 512 MiB DDR, 256 MiB SPI-NAND with a non-destructive
-# dual-boot layout -- ALL stock partitions (u-boot/kernel0/others/
-# parameter tags/usercfg/middleware/wlan/phoneapp/osgi/awifi) preserved
-# read-only; only the stock kernel1 slot (32 MiB @ 0x2200000) and the
-# stock plugin_data region (96 MiB @ 0x9c00000) are reused as the ZWRT
-# raw FIT kernel and dynamic UBI.
+# vid=2): ZX279133, 512 MiB DDR, 256 MiB SPI-NAND with the zxboot-ubi
+# concat layout of the sibling Skyworth SK-D847N / SK-D840N -- one 196 MiB
+# UBI (ubiconcat0 32M @ 0x200000 reclaimed kernel0 + ubiconcat1 164M @
+# 0x5c00000 merged phoneapp/osgi/plugin_data/awifi); ZWRT raw FIT kernel
+# stays in the stock kernel1 slot (32 MiB @ 0x2200000); u-boot, others,
+# parameter tags, usercfg, middleware and wlan (RF caldata) stay read-only.
+# NOTE: kernel0 is reclaimed, so the stock system is no longer bootable
+# from U-Boot -- back up the full flash before first flashing if a rollback
+# to stock is wanted.
 #  - 1x 2.5GbE RTL8226/RTL8221B (C45 @ MDIO1 PHY 5) + 3x 1GbE + dual USB.
 #  - GN28L95 BOSA on &pon_i2c (gpio0.7/0.8), txp=gpio2.2, opsd=gpio2.1.
 #  - Dual-band MT7916AN Wi-Fi 6 over pcie0 + pcie1 using the native ZWRT
