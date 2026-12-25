@@ -12,6 +12,7 @@ concurrency:
   group: build-next
   cancel-in-progress: true
 
+# Per-device build loop: OpenWrt DEVICE selection is a kconfig choice (single-select).
 jobs:
   build:
     runs-on: ubuntu-22.04
