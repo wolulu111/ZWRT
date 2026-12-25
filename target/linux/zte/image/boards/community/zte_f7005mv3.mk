@@ -12,6 +12,7 @@
 #    osgi2/plugin_data region), matching the existing
 #    zx279133-zte-f7005mv3.dts.
 
+# Built by .github/workflows/build-firmware.yml (per-device loop, 6 plugins).
 define Device/zte_f7005mv3
   $(Device/zte-xgpon-onu-nand-ubi)
   DEVICE_VENDOR := ZTE
