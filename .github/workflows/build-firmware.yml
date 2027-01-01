@@ -1,4 +1,4 @@
-# Rebuild on upstream 6cee6f5af992 (NNP/PON/WED fixes, OpenWrt sync, zmesh/FTTR)
+# Rebuild on upstream f22099acd62d (luci-app-zmesh UI/security hardening)
 name: Build ZWRT Firmware (nnp)
 
 on:
