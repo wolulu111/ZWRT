@@ -1,4 +1,4 @@
-# Rebuild on upstream ede7060829b7 (NNP v2.1 coord / NNP-TUN v2 / luci bump)
+# Rebuild on upstream ab52713b62a9 (XG-PON cold-boot OMCI IK fix #924)
 name: Build ZWRT Firmware (nnp)
 
 on:
