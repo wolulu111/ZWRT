@@ -1,4 +1,4 @@
-# Rebuild on upstream 719bd462a4ca (driver-only multi-L2B offload)
+# Rebuild on upstream ede7060829b7 (NNP v2.1 coord / NNP-TUN v2 / luci bump)
 name: Build ZWRT Firmware (nnp)
 
 on:

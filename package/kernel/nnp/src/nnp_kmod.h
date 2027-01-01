@@ -573,6 +573,7 @@ struct nnp_kmod_priv {
 	struct nnp_ft_state *v2_ft;
 	struct nnp_wifi_accel_state *wifi_accel;
 	struct nnp_xlate_offload_state *xlate_offload;
+	struct nnp_coord_state *coord;
 	struct nnp_probe_workspace *probe_ws;
 	char *probe_json_buf;
 	size_t probe_json_len;
@@ -694,6 +695,10 @@ struct nnp_kmod_priv {
 	struct nnp_fw_slot_metrics last_nnp_metrics;
 	struct nnp_fw_slot_metrics last_xlate_base_metrics;
 	struct nnp_fw_slot_metrics last_xlate_mc_metrics;
+	struct notifier_block inetaddr_nb;
+	bool inetaddr_nb_registered;
+	struct notifier_block inet6addr_nb;
+	bool inet6addr_nb_registered;
 };
 static_assert(offsetof(struct nnp_kmod_priv, base) == 0,
 	      "nnp_kmod_priv.base must be at offset 0");
@@ -812,11 +817,33 @@ int nnp_flow_offload_set_auto(struct nnp_kmod_priv *vpriv);
 void nnp_flow_offload_flush_all_locked(struct nnp_kmod_priv *vpriv);
 void nnp_flow_offload_flush_ports_mask_locked(struct nnp_kmod_priv *vpriv,
 					      u64 hw_port_mask);
+u32 nnp_flow_offload_flush_port_mask_bidir_locked(struct nnp_kmod_priv *vpriv,
+						  u64 hw_port_mask);
+u32 nnp_flow_offload_flush_ip4_locked(struct nnp_kmod_priv *vpriv, u32 ip4_h);
+u32 nnp_flow_offload_flush_ip6_locked(struct nnp_kmod_priv *vpriv,
+				      const u32 ip6_h[4]);
+u32 nnp_flow_offload_evict_tun_conflicts_locked(struct nnp_kmod_priv *vpriv);
+bool nnp_flow_offload_trace_lookup_locked(const struct nnp_kmod_priv *vpriv,
+					  bool is_ipv6, u8 in_port, u8 proto,
+					  u16 in_vid12, u32 sip4, u32 dip4,
+					  const u32 sip6[4], const u32 dip6[4],
+					  u16 sport, u16 dport,
+					  u8 *out_sdt_no, bool *out_in_ddr,
+					  u32 *out_slot, u16 *out_nh_idx9,
+					  u8 *out_port, u8 *out_qid);
 u32 nnp_flow_offload_evict_roam_locked(struct nnp_kmod_priv *vpriv,
 				       const u8 sta_mac[ETH_ALEN],
 				       u16 wcid_hint12, bool flush_all);
 u16 nnp_ctl_lookup_client_plcr(const struct nnp_kmod_priv *vpriv,
 			       const u8 *src_mac, const u8 *dst_mac);
+bool nnp_ctl_tun_v2_rx_hook(struct nnp_kmod_priv *vpriv, struct sk_buff *skb,
+			    bool hw_fakeip_hit, u32 m3);
+bool nnp_ctl_tun_v2_is_fakeip_v4(const struct nnp_kmod_priv *vpriv,
+				 __be32 dst_ip);
+bool nnp_ctl_tun_v2_is_fakeip_v6(const struct nnp_kmod_priv *vpriv,
+				 const struct in6_addr *dst_ip);
+void nnp_ctl_tun_v2_debugfs_show(struct seq_file *m,
+				 const struct nnp_kmod_priv *vpriv);
 int nnp_flow_offload_debugfs_show(struct seq_file *m,
 				  struct nnp_kmod_priv *vpriv);
 
