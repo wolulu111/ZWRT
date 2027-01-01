@@ -1,4 +1,4 @@
-# Rebuild on upstream ab52713b62a9 (XG-PON cold-boot OMCI IK fix #924)
+# Rebuild on upstream 6cee6f5af992 (NNP/PON/WED fixes, OpenWrt sync, zmesh/FTTR)
 name: Build ZWRT Firmware (nnp)
 
 on:
