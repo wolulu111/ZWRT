@@ -1,4 +1,4 @@
-# Rebuild on upstream f22099acd62d (luci-app-zmesh UI/security hardening)
+# Rebuild on upstream 7881a42bb6e7 (ZWRT-SOE IPsec offload + L2B fixes)
 name: Build ZWRT Firmware (nnp)
 
 on:
